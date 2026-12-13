@@ -1,0 +1,13 @@
+streamlit>=1.50
+supabase>=2.10
+pandas
+numpy
+plotly
+pydeck
+scikit-learn
+requests
+beautifulsoup4
+lxml
+pillow
+wordcloud
+matplotlib
