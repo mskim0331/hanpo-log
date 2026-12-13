@@ -21,7 +21,7 @@ import hospital
 import shopping
 import weather
 
-st.set_page_config(page_title="한포로그 | 한포진 기록", page_icon="🩹", layout="wide")
+st.set_page_config(page_title="한포로그 | 한포진 기록", page_icon=":material/healing:", layout="wide")
 
 ITCH_LABEL = {1: "1 · 거의 없음", 2: "2 · 약간", 3: "3 · 보통", 4: "4 · 심함", 5: "5 · 매우 심함"}
 CHANGE_LABEL = {-1: "좋아졌어요", 0: "비슷해요", 1: "심해졌어요"}
@@ -30,7 +30,7 @@ SYMPTOMS = {"bleeding": "피가 남", "blisters": "물집", "oozing": "진물", 
 COMMON_PRODUCTS = ["보습크림", "세라마이드 크림", "바셀린", "스테로이드 연고", "항히스타민제(먹는 약)",
                    "면장갑", "판테놀 크림", "한방 연고", "냉찜질"]
 ACCENT = "#E8735A"
-MENU = ["🏠 홈", "📸 오늘 기록", "📈 경과 대시보드", "🌦️ 날씨와 내 증상", "🧴 케어", "🏥 병원 찾기", "⚙️ 내 정보"]
+MENU = ["홈", "오늘 기록", "경과 보기", "날씨와 증상", "케어", "병원 찾기", "내 정보"]
 DISCLAIMER = "※ 한포로그는 개인 기록·참고용 서비스이며 의료 진단이나 치료를 대신하지 않습니다. 증상이 심하면 전문의와 상담하세요."
 
 st.markdown("""
@@ -120,16 +120,15 @@ CONSENT_TEXT = """
 def login_page():
     left, right = st.columns([1.1, 1], gap="large")
     with left:
-        st.title("🩹 한포로그")
-        st.subheader("매일의 손·발 기록으로 한포진을 이해하기")
+        st.title("한포로그")
+        st.markdown("##### 한포진 증상 기록과 분석")
         st.markdown("""
-한포로그는 한포진을 겪는 사람이 **매일 사진과 증상을 기록**하고,
-**날씨와의 관계를 분석**해 악화를 미리 대비하도록 돕는 웹앱입니다.
+손·발 사진과 그날의 증상을 기록하고, 변화 추이와 날씨와의 관계를 확인하는 웹앱입니다.
 
-- 📸 손·발 사진과 가려움·피남·물집 등 증상을 하루 1분 만에 기록
-- 📈 좋아지고 있는지 나빠지고 있는지 그래프와 사진 비교로 확인
-- 🌦️ 내 기록으로 학습한 모델이 날씨 예보를 보고 **악화 위험도**를 예측
-- 💊 식약처 약 정보 검색과 관련 뉴스, 🏥 근처 피부과 지도
+- 사진과 증상 기록
+- 기간별 추이와 사진 비교
+- 날씨 기반 악화 위험 예측
+- 의약품 정보와 지역 피부과 찾기
         """)
         st.caption(DISCLAIMER)
     with right:
@@ -198,26 +197,26 @@ def ensure_demo_seeded():
 
 
 # ===========================================================================
-# 🏠 홈
+# 홈
 # ===========================================================================
 def page_home():
     records, photos = get_data()
     p = profile()
-    st.title(f"🩹 {p.get('nickname') or '사용자'}님의 한포로그")
+    st.title(f"{p.get('nickname') or '사용자'}님의 한포로그")
     st.caption(f"오늘은 {date.today():%Y년 %m월 %d일}이에요. 기준 지역: {p.get('region', '서울')}")
 
-    with st.expander("📖 한포로그 소개와 사용법", expanded=records.empty):
+    with st.expander("한포로그 소개와 사용법", expanded=records.empty):
         st.markdown("""
 **한포로그**는 한포진(손·발바닥에 작은 물집과 심한 가려움이 반복되는 습진)을 겪는 사람을 위한 기록 앱입니다.
 사진만으로는 알기 어려웠던 "나아지고 있는지", "무엇이 영향을 주는지"를 데이터로 보여줍니다.
 
 | 메뉴 | 할 수 있는 일 |
 | --- | --- |
-| 📸 오늘 기록 | 손·발 사진을 찍고 가려움(1~5), 피남·물집·진물·갈라짐, 수면·스트레스를 기록. 그날 날씨가 자동 저장 |
-| 📈 경과 대시보드 | 증상 추이, 달력, **두 날짜 사진 비교**, 기록 다운로드 |
-| 🌦️ 날씨와 내 증상 | 기온·습도·일교차와 가려움의 관계 분석, **내 기록으로 학습한 모델의 악화 위험 예보** |
-| 🧴 케어 | 식약처 약 정보 검색, 내가 쓴 제품별 증상 비교, 관심 제품, 관련 뉴스 키워드 |
-| 🏥 병원 찾기 | 악화 신호 알림과 우리 지역 피부과 지도 |
+| 오늘 기록 | 손·발 사진을 찍고 가려움(1~5), 피남·물집·진물·갈라짐, 수면·스트레스를 기록. 그날 날씨가 자동 저장 |
+| 경과 대시보드 | 증상 추이, 달력, **두 날짜 사진 비교**, 기록 다운로드 |
+| 날씨와 내 증상 | 기온·습도·일교차와 가려움의 관계 분석, **내 기록으로 학습한 모델의 악화 위험 예보** |
+| 케어 | 식약처 약 정보 검색, 내가 쓴 제품별 증상 비교, 관심 제품, 관련 뉴스 키워드 |
+| 병원 찾기 | 악화 신호 알림과 우리 지역 피부과 지도 |
 
 **사용 순서:** 매일 '오늘 기록' → 1~2주 뒤 '경과 대시보드'와 '날씨와 내 증상'에서 패턴 확인
         """)
@@ -228,7 +227,7 @@ def page_home():
     prev7 = r[(r["record_date"] <= pd.Timestamp(date.today() - timedelta(days=7))) &
               (r["record_date"] > pd.Timestamp(date.today() - timedelta(days=14)))]
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("오늘 기록", "완료 ✅" if today_done else "아직이에요")
+    c1.metric("오늘 기록", "완료 " if today_done else "아직이에요")
     c2.metric("연속 기록", f"{streak(records, photos)}일")
     avg7 = last7["itch"].mean() if len(last7) else None
     delta = (avg7 - prev7["itch"].mean()) if (avg7 is not None and len(prev7)) else None
@@ -238,15 +237,15 @@ def page_home():
 
     status = analysis.trend_status(records)
     if status["level"] == "worse":
-        st.warning(f"⚠️ **악화 신호가 보여요.** {status['msg']}. 증상이 계속되면 피부과 진료를 고려해 보세요.")
-        st.button("🏥 근처 피부과 찾아보기", on_click=go_to, args=("🏥 병원 찾기",))
+        st.warning(f"**악화 신호가 보여요.** {status['msg']}. 증상이 계속되면 피부과 진료를 고려해 보세요.")
+        st.button("근처 피부과 찾아보기", on_click=go_to, args=("병원 찾기",))
     elif status["level"] == "better":
-        st.success(f"🎉 {status['msg']}. 지금 관리법을 이어가세요!")
+        st.success(f"{status['msg']}. 지금 관리법을 이어가 보세요.")
     else:
-        st.info(f"ℹ️ {status['msg']}")
+        st.info(f"{status['msg']}")
 
     if not today_done:
-        st.button("📸 오늘 기록하러 가기", type="primary", on_click=go_to, args=("📸 오늘 기록",))
+        st.button("오늘 기록하러 가기", type="primary", on_click=go_to, args=("오늘 기록",))
 
     if len(r):
         st.subheader("최근 30일 가려움")
@@ -260,13 +259,13 @@ def page_home():
     fc = weather.get_forecast(p.get("region", "서울"), 1)
     if not fc.empty:
         t = fc.iloc[0]
-        st.caption(f"🌦️ 오늘 {p.get('region')} 날씨: 평균 {t['temp_mean']}°C (최저 {t['temp_min']}° / 최고 {t['temp_max']}°), "
+        st.caption(f"오늘 {p.get('region')} 날씨: 평균 {t['temp_mean']}°C (최저 {t['temp_min']}° / 최고 {t['temp_max']}°), "
                    f"습도 {t['humidity']}%, 강수 {t['precipitation']}mm")
     st.caption(DISCLAIMER)
 
 
 # ===========================================================================
-# 📸 오늘 기록
+# 오늘 기록
 # ===========================================================================
 def _exif_date(img: Image.Image):
     try:
@@ -323,7 +322,7 @@ def bulk_import():
     missing = edited["날짜"].isna().sum()
     if missing:
         st.warning(f"날짜를 찾지 못한 사진이 {missing}장 있어요. 표에서 날짜를 입력하거나 그대로 두면 제외돼요.")
-    if st.button(f"📤 {len(edited) - missing}장 업로드", type="primary"):
+    if st.button(f"{len(edited) - missing}장 업로드", type="primary"):
         by_name = {f.name: f for f in files}
         bar = st.progress(0.0)
         ok = 0
@@ -345,7 +344,7 @@ def bulk_import():
 def page_record():
     records, photos = get_data()
     p = profile()
-    st.title("📸 오늘 기록")
+    st.title("오늘 기록")
     t_today, t_import = st.tabs(["하루 기록", "지난 사진 한꺼번에 가져오기"])
 
     with t_import:
@@ -405,7 +404,7 @@ def page_record():
             used = st.multiselect("오늘 사용한 제품·약", options, default=prev_products,
                                   accept_new_options=True)
             memo = st.text_area("메모", value=ex.get("memo") or "", placeholder="예: 설거지 후 가려움이 심했음")
-            submitted = st.form_submit_button("💾 저장하기", type="primary", width="stretch")
+            submitted = st.form_submit_button("저장하기", type="primary", width="stretch")
 
         if submitted:
             if is_demo() and d != date.today():
@@ -423,7 +422,7 @@ def page_record():
                     st.error(f"저장 중 문제가 생겼어요: {e}")
                     return
             mark_dirty()
-            st.toast("저장했어요!", icon="✅")
+            st.toast("저장했어요.", icon=":material/check_circle:")
             st.success(f"{d:%m월 %d일} 기록을 저장했어요." + (f" 사진 {len(new_photos)}장 포함." if new_photos else ""))
             if w:
                 a, b, c = st.columns(3)
@@ -435,7 +434,7 @@ def page_record():
 
 
 # ===========================================================================
-# 📈 경과 대시보드
+# 경과 대시보드
 # ===========================================================================
 def calendar_heatmap(r: pd.DataFrame):
     if r.empty:
@@ -461,7 +460,7 @@ def calendar_heatmap(r: pd.DataFrame):
 
 def page_dashboard():
     records, photos = get_data()
-    st.title("📈 경과 대시보드")
+    st.title("경과 보기")
     r = records.dropna(subset=["itch"])
     if r.empty and photos.empty:
         st.info("아직 기록이 없어요. '오늘 기록'에서 첫 기록을 남겨 보세요.")
@@ -528,7 +527,7 @@ def page_dashboard():
                 c.plotly_chart(fig)
 
     if len(pf):
-        st.subheader("📷 사진 비교")
+        st.subheader("사진 비교")
         part = st.radio("부위", [p for p in ["hand", "foot", "other"] if p in set(pf["part"])],
                         format_func=lambda v: PART_LABEL[v], horizontal=True)
         pp = pf[pf["part"] == part].sort_values("record_date")
@@ -564,18 +563,18 @@ def page_dashboard():
                 "products": "사용 제품", "memo": "메모", "temp_mean": "평균기온", "humidity": "습도"})
             table["날짜"] = table["날짜"].dt.date
             st.dataframe(table, hide_index=True)
-            st.download_button("📥 CSV로 내려받기", table.to_csv(index=False).encode("utf-8-sig"),
+            st.download_button("CSV로 내려받기", table.to_csv(index=False).encode("utf-8-sig"),
                                file_name=f"hanpolog_{sel[0]}_{sel[1]}.csv", mime="text/csv")
 
 
 # ===========================================================================
-# 🌦️ 날씨와 내 증상
+# 날씨와 내 증상
 # ===========================================================================
 def page_weather():
     records, _ = get_data()
     p = profile()
     region = p.get("region", "서울")
-    st.title("🌦️ 날씨와 내 증상")
+    st.title("날씨와 증상")
     st.caption(f"한포진은 땀, 더위·습도, 계절 변화의 영향을 받는다고 알려져 있어요. 내 기록에서도 그런지 확인해 봅니다. "
                f"(날씨 기준: {region} · 출처: Open-Meteo)")
     r = records.dropna(subset=["itch"])
@@ -628,7 +627,7 @@ def page_weather():
         st.plotly_chart(fig)
 
     st.divider()
-    st.subheader("🔮 앞으로 3일 악화 위험 예보")
+    st.subheader("앞으로 3일 악화 위험 예보")
     result = analysis.train_models(df)
     if result is None:
         n = len(df.dropna(subset=["itch"] + list(analysis.FEATURES)))
@@ -642,13 +641,12 @@ def page_weather():
     last_temp = df.sort_values("record_date")["temp_mean"].dropna()
     pred = analysis.predict_forecast(result, fc, float(last_temp.iloc[-1]) if len(last_temp) else None)
     cols = st.columns(len(pred))
-    icon = {"높음": "🔴", "보통": "🟡", "낮음": "🟢"}
     weekday = "월화수목금토일"
     for c, (_, row) in zip(cols, pred.iterrows()):
         dd = row["date"]
         label = "오늘" if dd.date() == date.today() else f"{dd:%m/%d}({weekday[dd.weekday()]})"
         with c:
-            st.metric(label, f"{icon[row['위험도']]} {row['위험도']}", f"예상 가려움 {row['예측 가려움']}", delta_color="off")
+            st.metric(label, row["위험도"], f"예상 가려움 {row['예측 가려움']}", delta_color="off")
             st.caption(f"{row['temp_min']}~{row['temp_max']}°C · 습도 {row['humidity']:.0f}%")
     if (pred["위험도"] == "높음").any():
         st.warning("위험도가 높은 날에는 손을 자주 보습하고, 땀이 차지 않게 장갑·양말을 갈아 주는 등 미리 관리해 보세요.")
@@ -672,12 +670,12 @@ def page_weather():
 
 
 # ===========================================================================
-# 🧴 케어 제품
+# 케어 제품
 # ===========================================================================
 def page_care():
     records, _ = get_data()
-    st.title("🧴 케어")
-    t_drug, t_mine, t_wish, t_news = st.tabs(["💊 약 정보 검색", "내가 쓴 제품 효과", "관심 제품", "관련 뉴스"])
+    st.title("케어")
+    t_drug, t_mine, t_wish, t_news = st.tabs(["약 정보 검색", "내가 쓴 제품 효과", "관심 제품", "관련 뉴스"])
 
     with t_drug:
         st.markdown("처방받았거나 약국에서 산 **연고·먹는 약 이름**을 검색하면 식약처가 제공하는 효능, 사용법, 주의사항을 보여줘요.")
@@ -700,7 +698,7 @@ def page_care():
                 else:
                     st.caption(f"{len(drugs)}개 제품을 찾았어요.")
                     for i, (_, d) in enumerate(drugs.iterrows()):
-                        with st.expander(f"💊 {d.get('itemName', '')} · {d.get('entpName', '')}", expanded=(i == 0)):
+                        with st.expander(f"{d.get('itemName', '')} · {d.get('entpName', '')}", expanded=(i == 0)):
                             left, right = st.columns([1, 3])
                             if d.get("itemImage"):
                                 left.image(d["itemImage"])
@@ -743,13 +741,13 @@ def page_care():
             price = c2.number_input("가격(원)", 0, 10_000_000, 0, 1000)
             link = c3.text_input("구매 링크", placeholder="https://")
             mall = st.text_input("판매처 / 메모", placeholder="예: 올리브영, 피부과 추천")
-            if st.form_submit_button("♡ 저장", type="primary"):
+            if st.form_submit_button("저장", type="primary"):
                 if not title.strip():
                     st.warning("제품명을 입력하세요.")
                 else:
                     db.add_wishlist({"title": title.strip(), "price": int(price), "mall": mall.strip(),
                                      "link": link.strip() or f"memo:{title.strip()}", "image": ""})
-                    st.toast("관심 제품에 담았어요", icon="✅")
+                    st.toast("관심 제품에 담았어요.", icon=":material/check_circle:")
         wl = db.load_wishlist()
         if not wl.empty:
             st.metric("관심 제품 합계", f"{int(wl['price'].fillna(0).sum()):,}원", f"{len(wl)}개", delta_color="off")
@@ -801,21 +799,21 @@ def page_care():
 
 
 # ===========================================================================
-# 🏥 병원 찾기
+# 병원 찾기
 # ===========================================================================
 def page_hospital():
     records, _ = get_data()
     p = profile()
-    st.title("🏥 병원 찾기")
+    st.title("병원 찾기")
     status = analysis.trend_status(records)
     if status["level"] == "worse":
-        st.warning(f"⚠️ 최근 기록에서 악화 신호가 보여요: {status['msg']}. 피부과 진료를 받아 보는 것을 권해요.")
+        st.warning(f"최근 기록에서 악화 신호가 보여요: {status['msg']}. 피부과 진료를 받아 보는 것을 권해요.")
     else:
         st.info("증상이 2주 이상 계속되거나 진물·피가 반복되면 피부과 진료를 받아 보세요.")
 
     regions = list(hospital.SIDO_CODES)
     region = st.selectbox("지역", regions, index=regions.index(p.get("region", "서울")) if p.get("region") in regions else 0)
-    st.link_button(f"🗺️ 네이버 지도에서 '{region} 피부과' 검색", f"https://map.naver.com/p/search/{region}%20피부과")
+    st.link_button(f"네이버 지도에서 '{region} 피부과' 검색", f"https://map.naver.com/p/search/{region}%20피부과")
 
     if not hospital.configured():
         st.caption("공공데이터(건강보험심사평가원) API 키가 설정되면 이 화면에 피부과 지도가 표시돼요.")
@@ -845,18 +843,18 @@ def page_hospital():
     layer = pdk.Layer("ScatterplotLayer", data=f, get_position="[lon, lat]", get_radius=120,
                       get_fill_color=[232, 115, 90, 200], pickable=True, radius_min_pixels=4)
     st.pydeck_chart(pdk.Deck(layers=[layer], initial_view_state=view, map_style=None,
-                             tooltip={"text": "{기관명}\n{주소}\n☎ {전화번호}"}))
+                             tooltip={"text": "{기관명}\n{주소}\n{전화번호}"}))
     show = f.drop(columns=["lat", "lon"])
     st.dataframe(show, hide_index=True, column_config={"홈페이지": st.column_config.LinkColumn()})
     st.caption("출처: 건강보험심사평가원 병원정보서비스 (공공데이터포털), 진료과목 '피부과' 기준")
 
 
 # ===========================================================================
-# ⚙️ 내 정보
+# 내 정보
 # ===========================================================================
 def page_settings():
     p = profile()
-    st.title("⚙️ 내 정보")
+    st.title("내 정보")
     st.write(f"로그인 계정: **{st.session_state.user['email']}**")
     with st.form("profile_form"):
         nick = st.text_input("닉네임", p.get("nickname") or "")
@@ -876,7 +874,7 @@ def page_settings():
             mark_dirty()
             st.rerun()
         return
-    with st.expander("🗑️ 내 데이터 전체 삭제"):
+    with st.expander("내 데이터 전체 삭제"):
         st.warning("모든 기록, 사진, 관심 제품이 영구 삭제되며 되돌릴 수 없어요.")
         confirm = st.text_input("삭제하려면 '삭제합니다'를 입력하세요")
         if st.button("전체 삭제", type="primary", disabled=confirm != "삭제합니다"):
@@ -889,9 +887,9 @@ def page_settings():
 # main
 # ===========================================================================
 PAGES = {
-    "🏠 홈": page_home, "📸 오늘 기록": page_record, "📈 경과 대시보드": page_dashboard,
-    "🌦️ 날씨와 내 증상": page_weather, "🧴 케어": page_care, "🏥 병원 찾기": page_hospital,
-    "⚙️ 내 정보": page_settings,
+    "홈": page_home, "오늘 기록": page_record, "경과 보기": page_dashboard,
+    "날씨와 증상": page_weather, "케어": page_care, "병원 찾기": page_hospital,
+    "내 정보": page_settings,
 }
 
 
@@ -908,19 +906,19 @@ def main():
     p = profile()
     records, _ = get_data()
     with st.sidebar:
-        st.markdown(f"### 🩹 한포로그\n{p.get('nickname') or ''}님 환영해요")
+        st.markdown(f"### 한포로그\n{p.get('nickname') or ''}님 환영해요")
         if is_demo():
-            st.caption("🧪 데모 계정으로 둘러보는 중")
+            st.caption("데모 계정으로 둘러보는 중")
         status = analysis.trend_status(records)
         if status["level"] == "worse":
-            st.error("⚠️ 악화 신호", icon=None)
+            st.error("최근 악화 신호가 있어요", icon=":material/warning:")
         st.radio("메뉴", MENU, key="menu", label_visibility="collapsed")
         st.divider()
-        st.caption(f"📍 {p.get('region', '서울')} 기준")
+        st.caption(f"{p.get('region', '서울')} 기준")
         if st.button("로그아웃"):
             db.sign_out()
             st.rerun()
-    PAGES[st.session_state.get("menu", "🏠 홈")]()
+    PAGES[st.session_state.get("menu", "홈")]()
 
 
 if __name__ == "__main__":
