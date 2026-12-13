@@ -697,11 +697,15 @@ def page_care():
                     st.info("검색 결과가 없어요. 제품명 일부만 입력해 보세요. (일반의약품 위주로 제공돼요)")
                 else:
                     st.caption(f"{len(drugs)}개 제품을 찾았어요.")
+                    drugs = drugs.where(pd.notna(drugs), None)
                     for i, (_, d) in enumerate(drugs.iterrows()):
                         with st.expander(f"{d.get('itemName', '')} · {d.get('entpName', '')}", expanded=(i == 0)):
                             left, right = st.columns([1, 3])
-                            if d.get("itemImage"):
-                                left.image(d["itemImage"])
+                            img = d.get("itemImage")
+                            if isinstance(img, str) and img.startswith("http"):
+                                left.image(img)
+                            else:
+                                left.caption("제품 이미지 없음")
                             with right:
                                 for k, label in shopping.DRUG_FIELDS.items():
                                     v = d.get(k)
@@ -815,12 +819,13 @@ def page_hospital():
     region = st.selectbox("지역", regions, index=regions.index(p.get("region", "서울")) if p.get("region") in regions else 0)
     st.link_button(f"네이버 지도에서 '{region} 피부과' 검색", f"https://map.naver.com/p/search/{region}%20피부과")
 
+    dong = st.text_input("동 이름으로 좁히기 (선택)", placeholder="예: 신림동, 역삼동 — 비워 두면 지역 전체")
     if not hospital.configured():
         st.caption("공공데이터(건강보험심사평가원) API 키가 설정되면 이 화면에 피부과 지도가 표시돼요.")
         return
     try:
         with st.spinner("건강보험심사평가원 병원정보를 불러오는 중..."):
-            df = hospital.dermatology_clinics(region)
+            df = hospital.dermatology_clinics(region, dong.strip())
     except Exception as e:
         st.error(f"병원 정보를 불러오지 못했어요. 위의 네이버 지도 버튼을 이용하세요. ({str(e)[:120]})")
         return

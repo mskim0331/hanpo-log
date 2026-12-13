@@ -30,23 +30,38 @@ def _items(js: dict) -> tuple[list, int]:
     return items, total
 
 
+def _get(params: dict) -> dict:
+    """공공데이터포털은 해외 서버에서 응답이 느릴 때가 있어 https → http 순서로 재시도한다."""
+    last = None
+    for url in [URL, URL.replace("https://", "http://")]:
+        for _ in range(1):
+            try:
+                r = requests.get(url, params=params, timeout=25)
+                r.raise_for_status()
+                try:
+                    return r.json()
+                except ValueError:
+                    raise RuntimeError(r.text[:200])
+            except RuntimeError:
+                raise
+            except Exception as e:
+                last = e
+    raise last
+
+
 @st.cache_data(ttl=60 * 60 * 24, show_spinner=False)
-def dermatology_clinics(region: str, max_rows: int = 2000) -> pd.DataFrame:
+def dermatology_clinics(region: str, dong: str = "", max_rows: int = 600) -> pd.DataFrame:
     sido = SIDO_CODES.get(region, "110000")
-    rows, page, per_page = [], 1, 500
+    rows, page, per_page = [], 1, 100
     while True:
-        r = requests.get(URL, params={
+        params = {
             "serviceKey": __import__("shopping").service_key(),
             "sidoCd": sido, "dgsbjtCd": DERMATOLOGY,
             "numOfRows": per_page, "pageNo": page, "_type": "json",
-        }, timeout=20)
-        r.raise_for_status()
-        try:
-            js = r.json()
-        except ValueError:
-            # 인증키 오류 등은 XML로 응답한다
-            raise RuntimeError(r.text[:200])
-        items, total = _items(js)
+        }
+        if dong:
+            params["emdongNm"] = dong
+        items, total = _items(_get(params))
         rows.extend(items)
         if not items or len(rows) >= min(total, max_rows):
             break
